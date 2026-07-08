@@ -144,9 +144,8 @@ class BPI2017MultiTaskProcessor:
         approx_monthly = df['case:RequestedAmount'] / (df['NumberOfTerms'].replace(0, 1))
         df['diff_monthly_cost'] = df['MonthlyCost'].fillna(0) - approx_monthly
         # 3. Workload (Versión simplificada: Conteo acumulado de eventos por día)
-        # Un proxy de qué tan ocupado está el banco ese día
         df['date_day'] = df['time:timestamp'].dt.date
-        workload = df.groupby('date_day')['case:concept:name'].count()
+        workload = df.groupby('date_day').cumcount()+1
         df['daily_workload'] = df['date_day'].map(workload).fillna(0)
         # Normalizamos workload logarítmicamente
         df['log_daily_workload'] = np.log1p(df['daily_workload'])
